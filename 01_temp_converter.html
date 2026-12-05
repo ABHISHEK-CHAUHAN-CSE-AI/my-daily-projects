@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Temperature Converter</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .panel {
+      width: 100%;
+      max-width: 360px;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin: 0 0 18px; font-size: 1.25rem; }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h2>Temperature Converter</h2>
+    <div class="field">
+      <label for="c">Celsius (°C)</label>
+      <input id="c" type="number" step="any" placeholder="0" />
+    </div>
+    <div class="field">
+      <label for="f">Fahrenheit (°F)</label>
+      <input id="f" type="number" step="any" placeholder="32" />
+    </div>
+    <div class="field">
+      <label for="k">Kelvin (K)</label>
+      <input id="k" type="number" step="any" placeholder="273.15" />
+    </div>
+    <button id="clearBtn" type="button">Clear</button>
+  </div>
+
+  <script>
+    const cInput = document.getElementById("c");
+    const fInput = document.getElementById("f");
+    const kInput = document.getElementById("k");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const fmt = (num) => Number.isFinite(num) ? Number(num.toFixed(2)) : "";
+
+    cInput.addEventListener("input", () => {
+      if (cInput.value === "") { fInput.value = kInput.value = ""; return; }
+      const c = parseFloat(cInput.value);
+      fInput.value = fmt((c * 9) / 5 + 32);
+      kInput.value = fmt(c + 273.15);
+    });
+
+    fInput.addEventListener("input", () => {
+      if (fInput.value === "") { cInput.value = kInput.value = ""; return; }
+      const f = parseFloat(fInput.value);
+      const c = ((f - 32) * 5) / 9;
+      cInput.value = fmt(c);
+      kInput.value = fmt(c + 273.15);
+    });
+
+    kInput.addEventListener("input", () => {
+      if (kInput.value === "") { cInput.value = fInput.value = ""; return; }
+      const k = parseFloat(kInput.value);
+      const c = k - 273.15;
+      cInput.value = fmt(c);
+      fInput.value = fmt((c * 9) / 5 + 32);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      cInput.value = fInput.value = kInput.value = "";
+    });
+  </script>
+</body>
+</html>
