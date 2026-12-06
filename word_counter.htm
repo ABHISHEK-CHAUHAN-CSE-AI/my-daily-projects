@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Character &amp; Word Counter</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: #38bdf8; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .num { font-size: 1.35rem; font-weight: 700; color: #38bdf8; }
+    .lbl { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Character &amp; Word Counter</h2>
+    <textarea id="textInput" placeholder="Start typing or paste text here..."></textarea>
+    <div class="stats">
+      <div class="stat">
+        <div id="chars" class="num">0</div>
+        <div class="lbl">Characters</div>
+      </div>
+      <div class="stat">
+        <div id="words" class="num">0</div>
+        <div class="lbl">Words</div>
+      </div>
+      <div class="stat">
+        <div id="readTime" class="num">0 min</div>
+        <div class="lbl">Read Time</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById("textInput");
+    const charsEl = document.getElementById("chars");
+    const wordsEl = document.getElementById("words");
+    const readTimeEl = document.getElementById("readTime");
+
+    input.addEventListener("input", () => {
+      const text = input.value;
+      const trimmed = text.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const mins = words === 0 ? 0 : Math.max(1, Math.ceil(words / 200));
+
+      charsEl.textContent = text.length;
+      wordsEl.textContent = words;
+      readTimeEl.textContent = `${mins} min`;
+    });
+  </script>
+</body>
+</html>
