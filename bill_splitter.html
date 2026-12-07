@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tip &amp; Bill Splitter</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin: 0 0 18px; font-size: 1.25rem; }
+    .group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+    .tips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .tip-btn {
+      padding: 8px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tip-btn.active {
+      background: #38bdf8;
+      color: #082f49;
+      border-color: #38bdf8;
+    }
+    .result {
+      margin-top: 18px;
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .row:last-child { margin-bottom: 0; font-weight: 700; color: #4ade80; font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Tip &amp; Bill Splitter</h2>
+    <div class="group">
+      <label for="bill">Bill Amount</label>
+      <input id="bill" type="number" min="0" step="0.01" placeholder="1200" />
+    </div>
+    <div class="group">
+      <label>Tip Percentage</label>
+      <div class="tips">
+        <button class="tip-btn active" data-tip="5" type="button">5%</button>
+        <button class="tip-btn" data-tip="10" type="button">10%</button>
+        <button class="tip-btn" data-tip="15" type="button">15%</button>
+        <button class="tip-btn" data-tip="20" type="button">20%</button>
+      </div>
+    </div>
+    <div class="group">
+      <label for="people">Number of People</label>
+      <input id="people" type="number" min="1" step="1" value="1" />
+    </div>
+    <div class="result">
+      <div class="row"><span>Tip Amount:</span><span id="tipOut">0.00</span></div>
+      <div class="row"><span>Total Bill:</span><span id="totalOut">0.00</span></div>
+      <div class="row"><span>Per Person:</span><span id="perPersonOut">0.00</span></div>
+    </div>
+  </div>
+
+  <script>
+    const billEl = document.getElementById("bill");
+    const peopleEl = document.getElementById("people");
+    const tipButtons = document.querySelectorAll(".tip-btn");
+    const tipOut = document.getElementById("tipOut");
+    const totalOut = document.getElementById("totalOut");
+    const perPersonOut = document.getElementById("perPersonOut");
+
+    let tipPercent = 5;
+
+    function calculate() {
+      const bill = Math.max(0, parseFloat(billEl.value) || 0);
+      const people = Math.max(1, parseInt(peopleEl.value, 10) || 1);
+      const tip = (bill * tipPercent) / 100;
+      const total = bill + tip;
+      const perPerson = total / people;
+
+      tipOut.textContent = tip.toFixed(2);
+      totalOut.textContent = total.toFixed(2);
+      perPersonOut.textContent = perPerson.toFixed(2);
+    }
+
+    tipButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tipButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        tipPercent = Number(btn.dataset.tip);
+        calculate();
+      });
+    });
+
+    billEl.addEventListener("input", calculate);
+    peopleEl.addEventListener("input", calculate);
+    calculate();
+  </script>
+</body>
+</html>
