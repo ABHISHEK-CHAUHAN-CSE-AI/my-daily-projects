@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Expense Tracker</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .total {
+      font-size: 0.95rem;
+      color: #38bdf8;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    #desc { flex: 1.5; min-width: 0; }
+    #amt { width: 95px; }
+    input:focus { border-color: #38bdf8; }
+    button.add {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .del {
+      border: none;
+      background: #334155;
+      color: #f87171;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h2>Simple Expense Tracker</h2>
+    <div class="total">Total: ₹<span id="totalAmt">0.00</span></div>
+    <form id="expenseForm">
+      <input id="desc" type="text" placeholder="Item (e.g., Notebook)" required />
+      <input id="amt" type="number" min="0.01" step="0.01" placeholder="Amt" required />
+      <button class="add" type="submit">Add</button>
+    </form>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    const form = document.getElementById("expenseForm");
+    const descInput = document.getElementById("desc");
+    const amtInput = document.getElementById("amt");
+    const listEl = document.getElementById("list");
+    const totalEl = document.getElementById("totalAmt");
+
+    const items = [];
+
+    function render() {
+      listEl.innerHTML = "";
+      let sum = 0;
+
+      items.forEach((item, idx) => {
+        sum += item.amount;
+        const li = document.createElement("li");
+
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = item.desc;
+
+        const rightDiv = document.createElement("div");
+        rightDiv.className = "right";
+
+        const priceSpan = document.createElement("span");
+        priceSpan.textContent = `₹${item.amount.toFixed(2)}`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "del";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          items.splice(idx, 1);
+          render();
+        });
+
+        rightDiv.append(priceSpan, delBtn);
+        li.append(titleSpan, rightDiv);
+        listEl.appendChild(li);
+      });
+
+      totalEl.textContent = sum.toFixed(2);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const desc = descInput.value.trim();
+      const amount = parseFloat(amtInput.value);
+      if (!desc || !Number.isFinite(amount) || amount <= 0) return;
+
+      items.push({ desc, amount });
+      descInput.value = "";
+      amtInput.value = "";
+      descInput.focus();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
