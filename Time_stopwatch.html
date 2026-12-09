@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stopwatch &amp; Lap Timer</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin: 0 0 10px; font-size: 1.2rem; text-align: center; }
+    .display {
+      font-size: 2.4rem;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      margin: 12px 0 18px;
+    }
+    .btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    #startBtn { background: #22c55e; color: #052e16; }
+    #lapBtn { background: #38bdf8; color: #082f49; }
+    #resetBtn { background: #334155; color: #f8fafc; }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 180px;
+      overflow-y: auto;
+      display: grid;
+      gap: 6px;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      background: #0f172a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Stopwatch</h2>
+    <div id="display" class="display">00:00.00</div>
+    <div class="btns">
+      <button id="startBtn" type="button">Start</button>
+      <button id="lapBtn" type="button">Lap</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+    <ul id="laps"></ul>
+  </div>
+
+  <script>
+    const displayEl = document.getElementById("display");
+    const startBtn = document.getElementById("startBtn");
+    const lapBtn = document.getElementById("lapBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lapsEl = document.getElementById("laps");
+
+    let running = false;
+    let startTime = 0;
+    let elapsed = 0;
+    let rafId = null;
+    let lapCount = 0;
+
+    function formatMs(ms) {
+      const totalCentis = Math.floor(ms / 10);
+      const centis = String(totalCentis % 100).padStart(2, "0");
+      const totalSecs = Math.floor(totalCentis / 100);
+      const secs = String(totalSecs % 60).padStart(2, "0");
+      const mins = String(Math.floor(totalSecs / 60)).padStart(2, "0");
+      return `${mins}:${secs}.${centis}`;
+    }
+
+    function currentElapsed() {
+      return running ? elapsed + (performance.now() - startTime) : elapsed;
+    }
+
+    function loop() {
+      displayEl.textContent = formatMs(currentElapsed());
+      if (running) {
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (!running) {
+        running = true;
+        startTime = performance.now();
+        startBtn.textContent = "Pause";
+        rafId = requestAnimationFrame(loop);
+      } else {
+        elapsed = currentElapsed();
+        running = false;
+        startBtn.textContent = "Start";
+        cancelAnimationFrame(rafId);
+      }
+    });
+
+    lapBtn.addEventListener("click", () => {
+      const nowElapsed = currentElapsed();
+      if (nowElapsed <= 0) return;
+      lapCount++;
+      const li = document.createElement("li");
+      const left = document.createElement("span");
+      left.textContent = `Lap ${lapCount}`;
+      const right = document.createElement("span");
+      right.textContent = formatMs(nowElapsed);
+      li.append(left, right);
+      lapsEl.prepend(li);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      running = false;
+      elapsed = 0;
+      lapCount = 0;
+      cancelAnimationFrame(rafId);
+      startBtn.textContent = "Start";
+      displayEl.textContent = "00:00.00";
+      lapsEl.innerHTML = "";
+    });
+  </script>
+</body>
+</html>
