@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Quote Generator</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #1e293b;
+      padding: 26px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      background: #0f172a;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    blockquote {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      line-height: 1.55;
+      color: #f8fafc;
+    }
+    .author {
+      font-size: 0.92rem;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    #nextBtn { background: #38bdf8; color: #082f49; }
+    #copyBtn { background: #334155; color: #f8fafc; }
+    .copied {
+      margin-top: 10px;
+      min-height: 18px;
+      font-size: 0.82rem;
+      color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="category" class="tag">Coding</div>
+    <blockquote id="quoteText">First, solve the problem. Then, write the code.</blockquote>
+    <div id="authorText" class="author">— John Johnson</div>
+    <div class="actions">
+      <button id="nextBtn" type="button">New Quote</button>
+      <button id="copyBtn" type="button">Copy</button>
+    </div>
+    <div id="msg" class="copied" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const quotes = [
+      { category: "Coding", text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+      { category: "Focus", text: "Small daily improvements over time lead to stunning results.", author: "Robin Sharma" },
+      { category: "Learning", text: "The only way to learn a new programming language is by writing programs in it.", author: "Dennis Ritchie" },
+      { category: "Discipline", text: "Consistency is what transforms average into excellence.", author: "Unknown" },
+      { category: "Debugging", text: "Simplicity is prerequisite for reliability.", author: "Edsger W. Dijkstra" }
+    ];
+
+    const categoryEl = document.getElementById("category");
+    const quoteEl = document.getElementById("quoteText");
+    const authorEl = document.getElementById("authorText");
+    const nextBtn = document.getElementById("nextBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const msgEl = document.getElementById("msg");
+
+    let currentIndex = 0;
+
+    function renderQuote(idx) {
+      const q = quotes[idx];
+      categoryEl.textContent = q.category;
+      quoteEl.textContent = q.text;
+      authorEl.textContent = `— ${q.author}`;
+      msgEl.textContent = "";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      let nextIdx = Math.floor(Math.random() * quotes.length);
+      if (nextIdx === currentIndex) {
+        nextIdx = (currentIndex + 1) % quotes.length;
+      }
+      currentIndex = nextIdx;
+      renderQuote(currentIndex);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const textToCopy = `"${quoteEl.textContent}" ${authorEl.textContent}`;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        msgEl.textContent = "Copied to clipboard!";
+      } catch {
+        msgEl.textContent = "Could not copy automatically.";
+      }
+    });
+
+    renderQuote(currentIndex);
+  </script>
+</body>
+</html>
