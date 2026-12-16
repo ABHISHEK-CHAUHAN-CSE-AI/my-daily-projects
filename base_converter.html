@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Base Converter</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 16px;
+    }
+    input:focus { border-color: #38bdf8; }
+    .outputs {
+      display: grid;
+      gap: 10px;
+    }
+    .box {
+      background: #0f172a;
+      padding: 11px 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .base-name { font-size: 0.85rem; color: #94a3b8; }
+    .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: #38bdf8;
+      word-break: break-all;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Decimal Base Converter</h2>
+    <label for="decInput">Enter Non-Negative Decimal Number</label>
+    <input id="decInput" type="number" min="0" step="1" placeholder="e.g., 42" />
+
+    <div class="outputs">
+      <div class="box">
+        <span class="base-name">Binary (Base 2)</span>
+        <span id="binOut" class="val">0</span>
+      </div>
+      <div class="box">
+        <span class="base-name">Octal (Base 8)</span>
+        <span id="octOut" class="val">0</span>
+      </div>
+      <div class="box">
+        <span class="base-name">Hexadecimal (Base 16)</span>
+        <span id="hexOut" class="val">0</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const decInput = document.getElementById("decInput");
+    const binOut = document.getElementById("binOut");
+    const octOut = document.getElementById("octOut");
+    const hexOut = document.getElementById("hexOut");
+
+    decInput.addEventListener("input", () => {
+      const raw = decInput.value.trim();
+      if (raw === "") {
+        binOut.textContent = "0";
+        octOut.textContent = "0";
+        hexOut.textContent = "0";
+        return;
+      }
+
+      const num = Number(raw);
+      if (!Number.isInteger(num) || num < 0) {
+        binOut.textContent = "—";
+        octOut.textContent = "—";
+        hexOut.textContent = "—";
+        return;
+      }
+
+      binOut.textContent = num.toString(2);
+      octOut.textContent = num.toString(8);
+      hexOut.textContent = num.toString(16).toUpperCase();
+    });
+  </script>
+</body>
+</html>
