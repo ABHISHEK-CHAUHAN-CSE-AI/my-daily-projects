@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Target Date Countdown</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin: 0 0 14px; font-size: 1.25rem; }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    input[type="datetime-local"] {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.9rem;
+    }
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: #082f49;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .tile {
+      background: #0f172a;
+      padding: 14px 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .val { font-size: 1.5rem; font-weight: 700; color: #4ade80; font-variant-numeric: tabular-nums; }
+    .lbl { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
+    .status { margin-top: 12px; font-size: 0.85rem; color: #cbd5e1; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Target Date Countdown</h2>
+    <div class="controls">
+      <input id="targetInput" type="datetime-local" />
+      <button id="setBtn" type="button">Set</button>
+    </div>
+    <div class="grid">
+      <div class="tile"><div id="days" class="val">00</div><div class="lbl">Days</div></div>
+      <div class="tile"><div id="hours" class="val">00</div><div class="lbl">Hours</div></div>
+      <div class="tile"><div id="mins" class="val">00</div><div class="lbl">Minutes</div></div>
+      <div class="tile"><div id="secs" class="val">00</div><div class="lbl">Seconds</div></div>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const targetInput = document.getElementById("targetInput");
+    const setBtn = document.getElementById("setBtn");
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minsEl = document.getElementById("mins");
+    const secsEl = document.getElementById("secs");
+    const statusEl = document.getElementById("status");
+
+    let targetTime = Date.now() + 7 * 24 * 60 * 60 * 1000;
+
+    function toLocalInputValue(ms) {
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function updateCountdown() {
+      const diff = targetTime - Date.now();
+      if (diff <= 0) {
+        daysEl.textContent = hoursEl.textContent = minsEl.textContent = secsEl.textContent = "00";
+        statusEl.textContent = "Target time reached!";
+        return;
+      }
+
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      daysEl.textContent = String(days).padStart(2, "0");
+      hoursEl.textContent = String(hours).padStart(2, "0");
+      minsEl.textContent = String(mins).padStart(2, "0");
+      secsEl.textContent = String(secs).padStart(2, "0");
+      statusEl.textContent = `Counting down to ${new Date(targetTime).toLocaleString()}`;
+    }
+
+    setBtn.addEventListener("click", () => {
+      if (!targetInput.value) return;
+      const parsed = new Date(targetInput.value).getTime();
+      if (Number.isFinite(parsed)) {
+        targetTime = parsed;
+        updateCountdown();
+      }
+    });
+
+    targetInput.value = toLocalInputValue(targetTime);
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
